@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Manrope, Newsreader } from "next/font/google";
+import Script from "next/script";
 import { AskUsWidget } from "@/components/layout/ask-us-widget";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -15,6 +16,21 @@ const newsreader = Newsreader({
   display: "swap",
   axes: ["opsz"],
 });
+
+// Google Analytics 4 (same property as the old WordPress site). It loads only on the live domain,
+// so staging, previews and localhost don't add visits to the real reports.
+const GA_ID = "G-XVZ7EY4R9S";
+const gaScript = `
+if (/^(www\\.)?curatedcanopysafaris\\.com$/.test(location.hostname)) {
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { dataLayer.push(arguments); };
+  gtag("js", new Date());
+  gtag("config", "${GA_ID}");
+  var s = document.createElement("script");
+  s.async = true;
+  s.src = "https://www.googletagmanager.com/gtag/js?id=${GA_ID}";
+  document.head.appendChild(s);
+}`;
 
 const manrope = Manrope({
   subsets: ["latin"],
@@ -57,6 +73,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <SiteFooter />
         <WhatsAppButton />
         <AskUsWidget />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {gaScript}
+        </Script>
       </body>
     </html>
   );
