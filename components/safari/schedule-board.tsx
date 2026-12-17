@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
+import { nightsFrom, trackClick, type DepartureFields } from "@/lib/analytics";
 import { splitDepartures } from "@/lib/data/departures";
 import { getItinerary } from "@/lib/data/itineraries";
 import { site } from "@/lib/data/site";
@@ -23,9 +24,22 @@ function holdHref(destinationName: string, pkg: SafariPackage, departure?: Depar
   return `${site.contact.whatsappHref}?text=${encodeURIComponent(message)}`;
 }
 
-function HoldLink({ href, label }: { href: string; label: string }) {
+/** Analytics fields for one departure (or, with none, the package whose dates are still being finalised). */
+function departureFields(destinationName: string, pkg: SafariPackage, departure?: Departure): DepartureFields {
+  return {
+    destination: pkg.destinationSlug,
+    package_id: pkg.id,
+    package_name: pkg.title ?? destinationName,
+    departure_date: departure?.start,
+    nights: departure ? nightsFrom(departure.duration) : undefined,
+    price_per_person: pkg.price.amount,
+    currency: pkg.price.currency,
+  };
+}
+
+function HoldLink({ href, label, fields }: { href: string; label: string; fields: DepartureFields }) {
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={holdButton}>
+    <a href={href} target="_blank" rel="noopener noreferrer" className={holdButton} {...trackClick("MV_hold_dates_click", fields)}>
       <Icon name="whatsapp" className="size-4 shrink-0" />
       Hold my dates<span className="sr-only">: {label} on WhatsApp (opens in a new tab)</span>
     </a>
@@ -50,6 +64,7 @@ function PackageFacts({ pkg }: { pkg: SafariPackage }) {
 
 /** One date, laid out like the live schedule pages: dates, safaris, fare, then full-width Book Now and Hold my dates. */
 function DepartureCard({ pkg, departure, destinationName }: { pkg: SafariPackage; departure: Departure; destinationName: string }) {
+  const fields = departureFields(destinationName, pkg, departure);
   return (
     <li className="flex flex-col rounded-2xl border border-sand-300/70 bg-white p-3 shadow-card">
       <div className="flex-1 space-y-1.5 rounded-xl bg-sand-100 px-4 py-5 text-center text-sm text-ink-700">
@@ -66,6 +81,7 @@ function DepartureCard({ pkg, departure, destinationName }: { pkg: SafariPackage
             target="_blank"
             rel="noopener noreferrer"
             className={`${bookButton} bg-ochre-600 text-white hover:bg-ochre-700`}
+            {...trackClick("MV_select_departure", fields)}
           >
             Book Now<span className="sr-only">: {departure.label} (opens in a new tab)</span>
           </a>
@@ -73,12 +89,13 @@ function DepartureCard({ pkg, departure, destinationName }: { pkg: SafariPackage
           <Link
             href={`/pay?package=${encodeURIComponent(pkg.id)}&date=${departure.start}`}
             className={`${bookButton} bg-ochre-600 text-white hover:bg-ochre-700`}
+            {...trackClick("MV_select_departure", fields)}
           >
             <Icon name="card" className="size-4 shrink-0" />
             Book Now<span className="sr-only">: {departure.label}</span>
           </Link>
         )}
-        <HoldLink href={holdHref(destinationName, pkg, departure)} label={departure.label} />
+        <HoldLink href={holdHref(destinationName, pkg, departure)} label={departure.label} fields={fields} />
       </div>
     </li>
   );
@@ -137,8 +154,12 @@ function DatesPendingCard({ pkg, destinationName, enquireHref }: { pkg: SafariPa
         <PackageFacts pkg={pkg} />
       </div>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
-        <HoldLink href={holdHref(destinationName, pkg)} label={pkg.title ?? destinationName} />
-        <a href={enquireHref} className={`${bookButton} bg-ochre-600 py-2.5 text-white hover:bg-ochre-700`}>
+        <HoldLink href={holdHref(destinationName, pkg)} label={pkg.title ?? destinationName} fields={departureFields(destinationName, pkg)} />
+        <a
+          href={enquireHref}
+          className={`${bookButton} bg-ochre-600 py-2.5 text-white hover:bg-ochre-700`}
+          {...trackClick("MV_enquire_now_click", { cta_location: "schedule_dates_pending", cta_text: "Enquire Now" })}
+        >
           Enquire Now
         </a>
       </div>
@@ -248,6 +269,7 @@ export function ScheduleBoard({ packages, destinationName, today }: { packages: 
           <a
             href={enquireHref}
             className="flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold text-ochre-700 transition-colors hover:bg-sand-100"
+            {...trackClick("MV_enquire_now_click", { cta_location: "schedule_sidebar", cta_text: "Enquire Now" })}
           >
             <Icon name="mail" className="size-5" />
             Enquire Now

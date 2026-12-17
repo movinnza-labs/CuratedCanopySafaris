@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
 import { SafariImage, isImageKey } from "@/components/ui/safari-image";
+import { trackClick } from "@/lib/analytics";
 import { images } from "@/lib/data/images";
 import type { Destination } from "@/lib/data/types";
 
@@ -59,6 +60,7 @@ export function DestinationCard({ destination, priority = false }: { destination
           <Link
             href={href}
             aria-label={`Read more about ${destination.name}`}
+            {...trackClick("MV_package_click", { cta_location: `destination_card_${destination.slug}`, cta_text: "Read More" })}
             className="btn-sheen inline-flex items-center justify-center rounded-xl bg-ochre-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-ochre-700"
           >
             Read More
@@ -66,6 +68,7 @@ export function DestinationCard({ destination, priority = false }: { destination
           <Link
             href={`${href}/schedule`}
             aria-label={`Book Now: ${destination.name} schedule`}
+            {...trackClick("MV_package_click", { cta_location: `destination_card_${destination.slug}`, cta_text: "Book Now" })}
             className="btn-sheen inline-flex items-center justify-center rounded-xl bg-ochre-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-ochre-700"
           >
             Book Now

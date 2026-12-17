@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { trackClick } from "@/lib/analytics";
 import { HomeImage } from "@/components/ui/home-image";
 import { expeditionButtons, type Expedition } from "@/lib/data/home";
 import { cn } from "@/lib/utils";
@@ -56,12 +57,14 @@ export function ExpeditionCard({ expedition }: { expedition: Expedition }) {
         <div className="mt-7 flex flex-wrap gap-3">
           <Link
             href={expedition.readMoreHref}
+            {...trackClick("MV_package_click", { cta_location: "home_expeditions", cta_text: expeditionButtons.readMore })}
             className="btn-sheen inline-flex flex-1 items-center justify-center rounded-full border border-ochre-600 px-6 py-3 text-sm font-bold tracking-wide text-ochre-700 transition-colors duration-300 hover:bg-ochre-600 hover:text-white sm:flex-none"
           >
             {expeditionButtons.readMore}
           </Link>
           <Link
             href={expedition.bookNowHref}
+            {...trackClick("MV_package_click", { cta_location: "home_expeditions", cta_text: expeditionButtons.bookNow })}
             className="btn-sheen inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-ochre-600 px-6 py-3 text-sm font-bold tracking-wide text-white shadow-md transition-[background-color,box-shadow] duration-300 hover:bg-ochre-700 hover:shadow-lg sm:flex-none"
           >
             {expeditionButtons.bookNow}

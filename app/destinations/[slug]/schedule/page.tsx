@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { TrackView } from "@/components/analytics/track-view";
 import { ScheduleBoard } from "@/components/safari/schedule-board";
 import { Testimonials } from "@/components/sections/testimonials";
 import { ButtonLink } from "@/components/ui/button";
@@ -8,7 +9,8 @@ import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { Container } from "@/components/ui/container";
 import { JsonLd } from "@/components/ui/json-ld";
 import { SafariImage, isImageKey } from "@/components/ui/safari-image";
-import { getActivePackages } from "@/lib/data/departures";
+import { trackClick } from "@/lib/analytics";
+import { countUpcoming, getActivePackages } from "@/lib/data/departures";
 import { destinations, getDestination } from "@/lib/data/destinations";
 import type { ImageKey } from "@/lib/data/images";
 import { breadcrumbJsonLd, pageJsonLd } from "@/lib/seo/json-ld";
@@ -101,7 +103,12 @@ export default async function DestinationSchedulePage({ params }: Props) {
             ) : (
               <div className="mx-auto max-w-xl rounded-3xl bg-sand-100 p-8 text-center">
                 <p className="text-ink-700">Dates for this park are shared on request.</p>
-                <ButtonLink href={`/contact?destination=${encodeURIComponent(destination.name)}`} className="mt-5" icon="arrowRight">
+                <ButtonLink
+                  href={`/contact?destination=${encodeURIComponent(destination.name)}`}
+                  className="mt-5"
+                  icon="arrowRight"
+                  {...trackClick("MV_enquire_now_click", { cta_location: "schedule_no_dates", cta_text: "Enquire Now" })}
+                >
                   Enquire Now
                 </ButtonLink>
               </div>
@@ -111,6 +118,7 @@ export default async function DestinationSchedulePage({ params }: Props) {
       </section>
 
       <Testimonials />
+      <TrackView event="MV_view_schedule" fields={{ destination: destination.slug, departures_open: countUpcoming(destination.slug, today) }} />
       <JsonLd data={pageJsonLd(`${parkPath}/schedule`) ?? breadcrumbJsonLd(breadcrumbs)} />
     </>
   );

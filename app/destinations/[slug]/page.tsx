@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { TrackView } from "@/components/analytics/track-view";
 import { BestTime } from "@/components/safari/best-time";
 import { BookingEssentials } from "@/components/safari/booking-essentials";
 import { BookingSections } from "@/components/safari/booking-sections";
@@ -21,7 +22,8 @@ import { RichText } from "@/components/ui/rich-text";
 import { SafariImage, isImageKey } from "@/components/ui/safari-image";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { getPostsForDestination } from "@/lib/data/blog";
-import { getPackageSummary } from "@/lib/data/departures";
+import { trackClick } from "@/lib/analytics";
+import { countUpcoming, getPackageSummary } from "@/lib/data/departures";
 import { destinations, getDestination } from "@/lib/data/destinations";
 import { images, type ImageKey } from "@/lib/data/images";
 import { breadcrumbJsonLd, destinationJsonLd, faqJsonLd, hasSchemaType, pageJsonLd, serviceJsonLd } from "@/lib/seo/json-ld";
@@ -155,10 +157,20 @@ export default async function DestinationPage({ params }: Props) {
           ) : null}
         </dl>
         <div className="mt-8 flex flex-wrap gap-3">
-          <ButtonLink href={`/destinations/${destination.slug}/schedule`} size="lg" icon="arrowRight">
+          <ButtonLink
+            href={`/destinations/${destination.slug}/schedule`}
+            size="lg"
+            icon="arrowRight"
+            {...trackClick("MV_package_click", { cta_location: "destination_hero", cta_text: "Book Now" })}
+          >
             Book Now
           </ButtonLink>
-          <ButtonLink href="#enquire" variant="light" size="lg">
+          <ButtonLink
+            href="#enquire"
+            variant="light"
+            size="lg"
+            {...trackClick("MV_enquire_now_click", { cta_location: "destination_hero", cta_text: `Enquire about ${destination.shortName}` })}
+          >
             Enquire about {destination.shortName}
           </ButtonLink>
           {destination.scheduleLinkText ? (
@@ -394,10 +406,20 @@ export default async function DestinationPage({ params }: Props) {
                   </p>
                 ) : null}
                 <div className="mt-8 flex flex-wrap gap-3">
-                  <ButtonLink href={`/destinations/${destination.slug}/schedule`} size="lg" icon="arrowRight">
+                  <ButtonLink
+                    href={`/destinations/${destination.slug}/schedule`}
+                    size="lg"
+                    icon="arrowRight"
+                    {...trackClick("MV_package_click", { cta_location: "destination_cta", cta_text: "See dates & book" })}
+                  >
                     See dates &amp; book
                   </ButtonLink>
-                  <ButtonLink href="#enquire" variant="light" size="lg">
+                  <ButtonLink
+                    href="#enquire"
+                    variant="light"
+                    size="lg"
+                    {...trackClick("MV_enquire_now_click", { cta_location: "destination_cta", cta_text: "Send an enquiry" })}
+                  >
                     Send an enquiry
                   </ButtonLink>
                 </div>
@@ -449,6 +471,7 @@ export default async function DestinationPage({ params }: Props) {
         intro="Tell us your preferred dates and group size. Our team will get in touch with you very soon."
         defaultDestination={destination.name}
       />
+      <TrackView event="MV_view_destination" fields={{ destination: destination.slug, departures_open: countUpcoming(destination.slug) }} />
 
       <JsonLd
         data={

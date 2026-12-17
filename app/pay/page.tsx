@@ -187,6 +187,7 @@ function BookingView({ pkg, departure }: NonNullable<ReturnType<typeof getBookab
                 maxGuests={MAX_GUESTS_PER_BOOKING}
                 pickupOptions={pickupOptions(pkg)}
                 parkName={parkName}
+                packageName={pkg.title ?? destination?.name}
               />
             </div>
             <p className="mt-6 border-t border-sand-200 pt-5 text-sm text-ink-500">

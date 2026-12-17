@@ -4,6 +4,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { Container } from "@/components/ui/container";
 import { JsonLd } from "@/components/ui/json-ld";
+import { trackClick } from "@/lib/analytics";
 import { gallery, galleryCounts, galleryIntro } from "@/lib/data/gallery";
 import { breadcrumbJsonLd } from "@/lib/seo/json-ld";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -54,7 +55,12 @@ export default function GalleryPage() {
             <ButtonLink href="/safari-packages" size="lg" icon="arrowRight">
               View safari packages
             </ButtonLink>
-            <ButtonLink href="/contact" variant="outline" size="lg">
+            <ButtonLink
+              href="/contact"
+              variant="outline"
+              size="lg"
+              {...trackClick("MV_enquire_now_click", { cta_location: "gallery", cta_text: "Plan a safari with us" })}
+            >
               Plan a safari with us
             </ButtonLink>
           </div>

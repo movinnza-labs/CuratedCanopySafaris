@@ -3,6 +3,7 @@ import { Container } from "@/components/ui/container";
 import { Icon } from "@/components/ui/icon";
 import { SafariImage } from "@/components/ui/safari-image";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { trackClick } from "@/lib/analytics";
 import { customExpeditions } from "@/lib/data/content";
 
 export function CustomExpeditions() {
@@ -16,7 +17,12 @@ export function CustomExpeditions() {
               <p key={paragraph.slice(0, 32)}>{paragraph}</p>
             ))}
           </div>
-          <ButtonLink href="/contact" className="mt-8" icon="arrowRight">
+          <ButtonLink
+            href="/contact"
+            className="mt-8"
+            icon="arrowRight"
+            {...trackClick("MV_enquire_now_click", { cta_location: "custom_expeditions", cta_text: "Design my expedition" })}
+          >
             Design my expedition
           </ButtonLink>
         </div>

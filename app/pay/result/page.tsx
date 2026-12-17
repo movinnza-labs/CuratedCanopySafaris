@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
+import { TrackPaymentResult, type PaymentResultTracking } from "@/components/analytics/track-payment-result";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Icon } from "@/components/ui/icon";
+import { getPackage, quote } from "@/lib/data/departures";
+import { getDestination } from "@/lib/data/destinations";
 import { site } from "@/lib/data/site";
+import { easebuzzConfig, verifyResult } from "@/lib/payments/easebuzz";
 
 export const metadata: Metadata = { title: "Payment status", robots: { index: false, follow: false } };
 
@@ -23,12 +27,47 @@ const outcomes = {
   },
 } as const;
 
+/**
+ * Analytics for a result the return route signed; nothing for an unsigned or edited URL. No personal data:
+ * Easebuzz's name, email and phone never reach this page.
+ */
+function paymentTracking(params: Record<string, string | undefined>): PaymentResultTracking | undefined {
+  const query = new URLSearchParams(Object.entries(params).filter((entry): entry is [string, string] => typeof entry[1] === "string"));
+  if (!verifyResult(query, easebuzzConfig()) || !params.txnid) return undefined;
+  if (params.status !== "success") {
+    return { outcome: "failed", transactionId: params.txnid, fields: { payment_status: params.status ?? "unverified", payment_gateway: "easebuzz" } };
+  }
+  const value = Number(params.amount);
+  const pkg = params.package ? getPackage(params.package) : undefined;
+  const guests = Number(params.guests) || undefined;
+  return {
+    outcome: "complete",
+    isBooking: Boolean(pkg),
+    fields: {
+      transaction_id: params.txnid,
+      package_id: pkg?.id,
+      package_name: pkg ? (pkg.title ?? getDestination(pkg.destinationSlug)?.name) : undefined,
+      departure_date: pkg ? params.date : undefined,
+      guests: pkg ? guests : undefined,
+      pickup_option: pkg ? params.pickup : undefined,
+      payment_type: pkg ? "full_payment" : "custom_amount",
+      value: Number.isFinite(value) ? value : undefined,
+      // GST is only known for a published fare; an agreed amount has no breakdown.
+      tax: pkg && guests ? quote(pkg, guests).gst : undefined,
+      currency: "INR",
+      payment_status: "success",
+      payment_gateway: "easebuzz",
+    },
+  };
+}
+
 export default async function PaymentResultPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const params = await searchParams;
   const status = params.status && params.status in outcomes ? (params.status as keyof typeof outcomes) : "unverified";
   const outcome = outcomes[status];
   const ok = status === "success";
   const { contact } = site;
+  const tracking = paymentTracking(params);
 
   return (
     <>
@@ -84,6 +123,7 @@ export default async function PaymentResultPage({ searchParams }: { searchParams
           </div>
         </Container>
       </section>
+      {tracking ? <TrackPaymentResult data={tracking} /> : null}
     </>
   );
 }

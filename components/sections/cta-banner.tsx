@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { SafariImage } from "@/components/ui/safari-image";
+import { trackClick } from "@/lib/analytics";
 import { site } from "@/lib/data/site";
 
 type CtaBannerProps = {
@@ -30,7 +31,7 @@ export function CtaBanner({ link }: CtaBannerProps = {}) {
               .
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href="/contact" size="lg" icon="arrowRight">
+              <ButtonLink href="/contact" size="lg" icon="arrowRight" {...trackClick("MV_enquire_now_click", { cta_location: "cta_banner", cta_text: "Get started" })}>
                 Get started
               </ButtonLink>
               <ButtonLink href={site.contact.whatsappHref} external variant="light" size="lg" icon="whatsapp" iconPosition="start">

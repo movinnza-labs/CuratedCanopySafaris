@@ -1,10 +1,15 @@
 import { ButtonLink } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { RichText } from "@/components/ui/rich-text";
+import { trackClick } from "@/lib/analytics";
 import { site } from "@/lib/data/site";
 import type { BlogBlock } from "@/lib/data/types";
 
-export function BlogBody({ blocks }: { blocks: BlogBlock[] }) {
+/** For a blog post, `slug` turns on MV_blog_cta_click for the callout and WhatsApp CTA boxes (not on policy pages). */
+export function BlogBody({ blocks, slug }: { blocks: BlogBlock[]; slug?: string }) {
+  const ctaLink = slug
+    ? (label: string) => trackClick("MV_blog_cta_click", { blog_slug: slug, cta_location: "blog_callout", cta_text: label })
+    : undefined;
   return (
     <div className="prose-safari">
       {blocks.map((block, index) => {
@@ -64,7 +69,7 @@ export function BlogBody({ blocks }: { blocks: BlogBlock[] }) {
                 <div>
                   {block.title ? <p className="font-semibold text-ochre-800">{block.title}</p> : null}
                   <p className={block.title ? "mt-1" : undefined}>
-                    <RichText text={block.text} />
+                    <RichText text={block.text} linkProps={ctaLink} />
                   </p>
                 </div>
               </aside>
@@ -100,6 +105,13 @@ export function BlogBody({ blocks }: { blocks: BlogBlock[] }) {
                     icon="whatsapp"
                     iconPosition="start"
                     className="mt-4 no-underline"
+                    {...(slug
+                      ? trackClick("MV_blog_cta_click", {
+                          blog_slug: slug,
+                          cta_location: "blog_whatsapp_cta",
+                          cta_text: block.buttonLabel ?? "Chat on WhatsApp",
+                        })
+                      : {})}
                   >
                     {block.buttonLabel ?? "Chat on WhatsApp"}
                   </ButtonLink>

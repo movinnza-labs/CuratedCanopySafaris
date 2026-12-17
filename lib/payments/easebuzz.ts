@@ -1,6 +1,6 @@
 // Easebuzz hosted checkout, ported from the official PHP kit (github.com/easebuzz/paywitheasebuzz-php-lib).
 // Server-only: the salt signs every request and must never reach the browser.
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 
 type Env = "test" | "prod";
 
@@ -75,4 +75,25 @@ export function verifyResponse(fields: Record<string, string>, { salt }: Easebuz
   const expected = sha512([salt, fields.status ?? "", ...order.map((name) => fields[name] ?? "")].join("|"));
   const received = (fields.hash ?? "").toLowerCase();
   return received.length === expected.length && timingSafeEqual(Buffer.from(received), Buffer.from(expected));
+}
+
+// The result page's own query string is signed with the salt, so its analytics events (payment complete or failed)
+// fire only for outcomes this site's return route produced, never for a hand-typed /pay/result?status=success.
+const RESULT_KEYS = ["status", "txnid", "amount", "ref", "package", "date", "guests", "pickup"] as const;
+
+function resultSignature(params: URLSearchParams, { salt }: EasebuzzConfig) {
+  const payload = RESULT_KEYS.map((name) => `${name}=${params.get(name) ?? ""}`).join("|");
+  return createHmac("sha256", salt).update(payload).digest("hex");
+}
+
+/** Adds `sig` to the result page's query string. */
+export function signResult(params: URLSearchParams, config: EasebuzzConfig) {
+  params.set("sig", resultSignature(params, config));
+}
+
+/** True when the query string came from the return route unchanged. */
+export function verifyResult(params: URLSearchParams, config: EasebuzzConfig | null): boolean {
+  const received = params.get("sig") ?? "";
+  if (!config || !/^[a-f0-9]{64}$/.test(received)) return false;
+  return timingSafeEqual(Buffer.from(received), Buffer.from(resultSignature(params, config)));
 }

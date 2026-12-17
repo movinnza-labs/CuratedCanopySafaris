@@ -1,9 +1,11 @@
 "use client";
 
-import { useActionState, useId } from "react";
+import { useActionState, useEffect, useId } from "react";
 import { submitEnquiry, type EnquiryField, type EnquiryState } from "@/app/actions/enquiry";
 import { buttonClasses } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { track } from "@/lib/analytics";
+import { useFormTracking } from "@/lib/use-form-tracking";
 import { cn } from "@/lib/utils";
 
 type EnquiryFormProps = {
@@ -11,12 +13,27 @@ type EnquiryFormProps = {
   defaultDestination?: string;
   showCity?: boolean;
   tone?: "light" | "dark";
+  /** Where the form sits, sent with MV_generate_lead as cta_location. */
+  ctaLocation?: string;
 };
+
+const SUBMIT_TEXT = "Send enquiry";
 
 const initialState: EnquiryState = { status: "idle" };
 
-export function EnquiryForm({ destinations, defaultDestination, showCity = false, tone = "light" }: EnquiryFormProps) {
+export function EnquiryForm({ destinations, defaultDestination, showCity = false, tone = "light", ctaLocation = "enquiry_form" }: EnquiryFormProps) {
   const [state, formAction, pending] = useActionState(submitEnquiry, initialState);
+  const tracking = useFormTracking({
+    formType: "enquiry",
+    errorEvent: "MV_enquiry_error",
+    onStart: () => track("MV_enquiry_form_start", { form_type: "enquiry", source_path: location.pathname }),
+  });
+  // "success" only comes back once the enquiry is saved (or the honeypot caught a bot); "fallback" means it was not saved.
+  useEffect(() => {
+    if (state.fieldErrors) tracking.errors(Object.keys(state.fieldErrors));
+    if (state.status === "success") tracking.leadSaved({ location: ctaLocation, text: SUBMIT_TEXT });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per server response
+  }, [state]);
   const formId = useId();
   const dark = tone === "dark";
 
@@ -86,7 +103,12 @@ export function EnquiryForm({ destinations, defaultDestination, showCity = false
   }
 
   return (
-    <form action={formAction} noValidate className="grid gap-5" aria-describedby={state.message ? `${formId}-status` : undefined}>
+    <form
+      action={formAction}
+      onInput={tracking.onInput}
+      onSubmit={tracking.onSubmit}
+      noValidate
+      className="grid gap-5" aria-describedby={state.message ? `${formId}-status` : undefined}>
       <div className="grid gap-5 sm:grid-cols-2">
         {Field({ name: "name", label: "Full name", required: true, autoComplete: "name" })}
         {Field({ name: "phone", label: "Phone number", type: "tel", required: true, autoComplete: "tel" })}
@@ -173,7 +195,7 @@ export function EnquiryForm({ destinations, defaultDestination, showCity = false
 
       <div className="flex flex-wrap items-center gap-4">
         <button type="submit" disabled={pending} className={buttonClasses({ size: "lg" })}>
-          {pending ? "Sending…" : "Send enquiry"}
+          {pending ? "Sending…" : SUBMIT_TEXT}
           <Icon name="arrowRight" className="size-4" />
         </button>
         <p className={cn("text-sm", dark ? "text-sand-100/70" : "text-ink-500")}>Our team will get in touch with you very soon.</p>

@@ -39,6 +39,7 @@ export function EnquirySection({
             tone="dark"
             destinations={destinations.map((d) => d.name)}
             defaultDestination={defaultDestination}
+            ctaLocation={`enquiry_section_${id}`}
           />
         </div>
       </Container>

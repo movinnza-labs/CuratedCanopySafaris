@@ -94,7 +94,7 @@ export default async function BlogPostPage({ params }: Props) {
               ) : null}
             </header>
             <div className="mt-8">
-              <BlogBody blocks={post.body} />
+              <BlogBody blocks={post.body} slug={post.slug} />
             </div>
           </article>
         </Container>

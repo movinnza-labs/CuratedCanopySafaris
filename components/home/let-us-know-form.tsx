@@ -1,8 +1,10 @@
 "use client";
 
-import { useActionState, useId, useState } from "react";
+import { useActionState, useEffect, useId, useState } from "react";
 import { submitHomeEnquiry, type HomeEnquiryState } from "@/app/actions/home-enquiry";
+import { track } from "@/lib/analytics";
 import { letUsKnow } from "@/lib/data/home";
+import { useFormTracking } from "@/lib/use-form-tracking";
 import { cn } from "@/lib/utils";
 
 type Field = "name" | "phone" | "email" | "message";
@@ -35,6 +37,17 @@ export function LetUsKnowForm() {
   const [clientErrors, setClientErrors] = useState<Partial<Record<Field, string>>>({});
   const id = useId();
   const errors = { ...state.fieldErrors, ...clientErrors };
+  const tracking = useFormTracking({
+    formType: "home_enquiry",
+    errorEvent: "MV_enquiry_error",
+    onStart: () => track("MV_enquiry_form_start", { form_type: "home_enquiry", source_path: location.pathname }),
+  });
+  // "success" only comes back once the enquiry is saved (or the honeypot caught a bot); "fallback" means it was not saved.
+  useEffect(() => {
+    if (state.fieldErrors) tracking.errors(Object.keys(state.fieldErrors));
+    if (state.status === "success") tracking.leadSaved({ location: "home_let_us_know", text: letUsKnow.submit });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per server response
+  }, [state]);
 
   if (state.status === "success") {
     return (
@@ -85,11 +98,14 @@ export function LetUsKnowForm() {
   return (
     <form
       action={action}
+      onInput={tracking.onInput}
       noValidate
       onSubmit={(event) => {
         const found = validate(event.currentTarget);
         setClientErrors(found);
+        tracking.onSubmit(event);
         if (Object.keys(found).length) {
+          tracking.errors(Object.keys(found));
           event.preventDefault();
           const first = Object.keys(found)[0];
           event.currentTarget.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();

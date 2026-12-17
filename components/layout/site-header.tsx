@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { trackClick } from "@/lib/analytics";
 import { nav, payNow, reachUs } from "@/lib/data/home";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
@@ -145,6 +146,7 @@ export function SiteHeader() {
           </Link>
           <Link
             href={reachUs.href}
+            {...trackClick("MV_enquire_now_click", { cta_location: "header", cta_text: reachUs.label })}
             className="btn-sheen hidden rounded-full bg-sand-200 px-5 py-2.5 text-sm font-bold tracking-wide text-ochre-700 shadow-sm transition-[background-color,transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:bg-white hover:shadow-lg sm:inline-flex"
           >
             {reachUs.label}
@@ -229,6 +231,7 @@ export function SiteHeader() {
           </ul>
           <Link
             href={reachUs.href}
+            {...trackClick("MV_enquire_now_click", { cta_location: "mobile_menu", cta_text: reachUs.label })}
             className={cn(
               "btn-sheen mt-8 flex w-full items-center justify-center rounded-full bg-sand-200 px-6 py-4 text-base font-bold tracking-wide text-ochre-700 transition-[opacity,transform] duration-500",
               open ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0",

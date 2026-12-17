@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { track } from "@/lib/analytics";
 import { askUs } from "@/lib/data/home";
 import { cn } from "@/lib/utils";
 
@@ -95,6 +96,8 @@ export function AskUsWidget() {
   const send = async () => {
     const q = input.trim();
     if (!q) return;
+    // The question itself is never sent: it may hold a name, phone number or email.
+    track("MV_chat_message_sent", { cta_location: "ask_us_widget", cta_text: askUs.send });
     setInput("");
     const userId = nextId.current++;
     const botId = nextId.current++;
@@ -126,7 +129,10 @@ export function AskUsWidget() {
         title={askUs.buttonTitle}
         aria-expanded={open}
         aria-controls="ask-us-panel"
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          if (!open) track("MV_chat_open", { cta_location: "ask_us_widget", cta_text: askUs.buttonLabel });
+          setOpen((o) => !o);
+        }}
         className={cn(
           "fixed z-40 bg-[#2d5a27] font-semibold text-white shadow-xl transition-all duration-300 hover:bg-[#3d7a35]",
           // Right-edge vertical tab on desktop, pill at bottom-right on phones — as on the live site.

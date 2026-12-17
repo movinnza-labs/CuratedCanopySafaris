@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { easebuzzConfig, verifyResponse } from "@/lib/payments/easebuzz";
+import { getPackage } from "@/lib/data/departures";
+import { easebuzzConfig, signResult, verifyResponse } from "@/lib/payments/easebuzz";
 
 /**
  * Easebuzz POSTs the result here (surl and furl) once the guest leaves its checkout.
@@ -22,6 +23,18 @@ export async function POST(request: NextRequest) {
   if (fields.txnid) target.searchParams.set("txnid", fields.txnid);
   if (verified && fields.amount) target.searchParams.set("amount", fields.amount);
   if (verified && fields.easepayid) target.searchParams.set("ref", fields.easepayid);
+  // For a schedule booking, udf1-3 hold "<package> <date>", "<n> guests" and the pickup (see startBookingPayment).
+  // The open Pay Now form puts the guest's own free-text reference in udf1, which is never passed on.
+  const [packageId = "", date = ""] = (fields.udf1 ?? "").split(" ");
+  if (verified && getPackage(packageId) && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    target.searchParams.set("package", packageId);
+    target.searchParams.set("date", date);
+    const guests = /^(\d+) guests$/.exec(fields.udf2 ?? "")?.[1];
+    if (guests) target.searchParams.set("guests", guests);
+    if (fields.udf3) target.searchParams.set("pickup", fields.udf3);
+  }
+  // Lets the result page push its analytics events only for results that really came through here.
+  if (config) signResult(target.searchParams, config);
 
   // 303 turns Easebuzz's POST into a GET for the result page.
   return NextResponse.redirect(target, 303);

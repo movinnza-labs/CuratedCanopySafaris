@@ -4,7 +4,8 @@ import { Fragment } from "react";
 // Supports the two inline forms used in the data files: [label](href) and **bold**.
 const TOKEN = /\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*/g;
 
-export function RichText({ text }: { text: string }) {
+/** `linkProps` adds attributes to each link, e.g. analytics data attributes for a CTA. */
+export function RichText({ text, linkProps }: { text: string; linkProps?: (label: string, href: string) => Record<string, string> }) {
   const nodes: React.ReactNode[] = [];
   let last = 0;
   for (const match of text.matchAll(TOKEN)) {
@@ -15,12 +16,12 @@ export function RichText({ text }: { text: string }) {
       const external = /^https?:\/\//.test(href);
       nodes.push(
         external ? (
-          <a key={index} href={href} target="_blank" rel="noopener noreferrer">
+          <a key={index} href={href} target="_blank" rel="noopener noreferrer" {...linkProps?.(label, href)}>
             {label}
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
         ) : (
-          <Link key={index} href={href}>
+          <Link key={index} href={href} {...linkProps?.(label, href)}>
             {label}
           </Link>
         ),

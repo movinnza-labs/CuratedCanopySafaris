@@ -75,7 +75,7 @@ export default async function ContactPage({ searchParams }: Props) {
               </ButtonLink>
             </div>
             <div className="mt-8">
-              <EnquiryForm destinations={options} defaultDestination={requested} showCity />
+              <EnquiryForm destinations={options} defaultDestination={requested} showCity ctaLocation="contact_page" />
             </div>
           </div>
         </Container>

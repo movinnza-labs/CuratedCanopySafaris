@@ -1,10 +1,12 @@
 "use client";
 
-import { useActionState, useId } from "react";
+import { useActionState, useEffect, useId, useRef } from "react";
 import { startPayment, type PaymentField, type PaymentState } from "@/app/actions/payment";
 import { buttonClasses } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { track, trackThen, type CheckoutFields } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
+import { useFormTracking } from "@/lib/use-form-tracking";
 
 const initialState: PaymentState = { status: "idle" };
 
@@ -13,7 +15,44 @@ const fieldClass =
 
 export function PaymentForm() {
   const [state, formAction, pending] = useActionState(startPayment, initialState);
+  // A "redirect" result has no form values or errors: the browser is on its way to Easebuzz.
+  const view = state.status === "redirect" ? initialState : state;
   const formId = useId();
+
+  // Analytics: an agreed amount, not a published package, so the package fields are empty.
+  const amountSent = useRef<number | undefined>(undefined);
+  const checkout = (value: number | undefined): CheckoutFields => ({
+    package_id: undefined,
+    package_name: undefined,
+    departure_date: undefined,
+    guests: undefined,
+    pickup_option: undefined,
+    payment_type: "custom_amount",
+    value,
+    currency: "INR",
+  });
+  const tracking = useFormTracking({
+    formType: "pay_now",
+    errorEvent: "MV_booking_form_error",
+    onStart: () => track("MV_booking_form_start", { form_type: "pay_now", package_id: undefined, package_name: undefined, departure_date: undefined }),
+  });
+
+  useEffect(() => {
+    track("MV_begin_checkout", checkout(undefined));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the checkout opens
+  }, []);
+
+  useEffect(() => {
+    if (state.status === "redirect") {
+      const fields = checkout(state.amount);
+      track("MV_add_payment_info", fields);
+      trackThen("MV_pay_now_start", fields, () => window.location.assign(state.url));
+      return;
+    }
+    if (state.fieldErrors) tracking.errors(Object.keys(state.fieldErrors));
+    if (state.accepted) track("MV_add_payment_info", checkout(amountSent.current));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per server response
+  }, [state]);
 
   function Field({
     name,
@@ -35,7 +74,7 @@ export function PaymentForm() {
     hint?: string;
   }) {
     const id = `${formId}-${name}`;
-    const err = state.fieldErrors?.[name];
+    const err = view.fieldErrors?.[name];
     const describedBy = [err && `${id}-error`, hint && `${id}-hint`].filter(Boolean).join(" ") || undefined;
     return (
       <div>
@@ -51,7 +90,7 @@ export function PaymentForm() {
           autoComplete={autoComplete}
           placeholder={placeholder}
           inputMode={inputMode}
-          defaultValue={state.values?.[name]}
+          defaultValue={view.values?.[name]}
           aria-invalid={err ? true : undefined}
           aria-describedby={describedBy}
           className={cn(fieldClass, err && "border-red-500")}
@@ -71,7 +110,16 @@ export function PaymentForm() {
   }
 
   return (
-    <form action={formAction} noValidate className="grid gap-5" aria-describedby={state.message ? `${formId}-status` : undefined}>
+    <form
+      action={formAction}
+      onInput={tracking.onInput}
+      onSubmit={(event) => {
+        tracking.onSubmit(event);
+        const amount = Number(String(new FormData(event.currentTarget).get("amount") ?? "").replace(/,/g, ""));
+        amountSent.current = Number.isFinite(amount) && amount > 0 ? amount : undefined;
+      }}
+      noValidate
+      className="grid gap-5" aria-describedby={view.message ? `${formId}-status` : undefined}>
       <div className="grid gap-5 sm:grid-cols-2">
         {Field({ name: "name", label: "Full name", required: true, autoComplete: "name" })}
         {Field({ name: "phone", label: "Mobile number", type: "tel", required: true, autoComplete: "tel", placeholder: "10-digit mobile" })}
@@ -85,16 +133,16 @@ export function PaymentForm() {
         hint: "Helps our team match your payment to your booking.",
       })}
 
-      {state.message ? (
+      {view.message ? (
         <div id={`${formId}-status`} role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
-          {state.message}
+          {view.message}
         </div>
       ) : null}
 
       <div className="grid gap-3">
-        <button type="submit" disabled={pending} className={buttonClasses({ size: "lg", className: "w-full justify-center disabled:opacity-70" })}>
+        <button type="submit" disabled={pending || state.status === "redirect"} className={buttonClasses({ size: "lg", className: "w-full justify-center disabled:opacity-70" })}>
           <Icon name="card" className="size-4" />
-          {pending ? "Connecting to Easebuzz…" : "Proceed to secure payment"}
+          {pending || state.status === "redirect" ? "Connecting to Easebuzz…" : "Proceed to secure payment"}
         </button>
         <p className="text-center text-sm text-ink-500">You will be taken to Easebuzz to complete the payment.</p>
       </div>
