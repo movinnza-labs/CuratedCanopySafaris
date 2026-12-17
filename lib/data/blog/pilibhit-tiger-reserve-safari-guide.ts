@@ -66,7 +66,7 @@ export const pilibhitTigerReserveSafariGuide: BlogPost = {
     },
     {
       type: "paragraph",
-      text: "The reserve is closed to ordinary visitors during the monsoon. Heavy rain can damage woodland pathways, and this gap allows wildlife a period of undisturbed time. Do check that the [opening status](https://upecotourism.in/OnlySafariBooking.aspx) is up to date before you travel, particularly at the start or end of the season.",
+      text: "The reserve is closed to ordinary visitors during the monsoon. Heavy rain can damage woodland pathways, and this gap allows wildlife a period of undisturbed time. Do check that the opening status is up to date before you travel, particularly at the start or end of the season.",
     },
     { type: "heading", level: 2, text: "Pilibhit Safari Timings, Gates & Chuka Beach" },
     {
