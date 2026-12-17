@@ -44,7 +44,8 @@ export const pilibhit: Destination = {
   },
   zones: {
     heading: "Safari Zones in Pilibhit Tiger Reserve",
-    intro: "Pilibhit is divided into a few safari areas, each offering a slightly different experience.",
+    intro:
+      "Pilibhit is divided into a few safari areas, each offering a slightly different experience. See our [Pilibhit safari guide to the best time, timings and Chuka Beach](/blogs/pilibhit-tiger-reserve-safari-guide).",
     items: [
       {
         name: "Chuka Safari Area",

@@ -2,6 +2,7 @@ import type { BlogPost } from "../types";
 import { bestTimeMonthByMonth } from "./best-time-to-visit-india-for-tiger-safari-month-by-month-guide";
 import { bestTimeSeasonBySeason } from "./best-time-for-tiger-safari-in-india-season-by-season-guide";
 import { bestTimeToVisitDudhwa } from "./best-time-to-visit-dudhwa-national-park";
+import { pilibhitTigerReserveSafariGuide } from "./pilibhit-tiger-reserve-safari-guide";
 import { jimCorbettSafariZones } from "./jim-corbett-safari-zones";
 import { howToBookPannaSafariOnline } from "./how-to-book-panna-safari-online";
 import { kanhaSafariOpen2026 } from "./kanha-national-park-safari-open-2026";
@@ -10,6 +11,7 @@ import { tadobaSafariBookingGuide } from "./tadoba-safari-booking-guide";
 
 /** Newest first. */
 export const blogPosts: BlogPost[] = [
+  pilibhitTigerReserveSafariGuide,
   jimCorbettSafariZones,
   tadobaSafariBookingGuide,
   bestTimeToVisitDudhwa,

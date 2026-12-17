@@ -351,6 +351,12 @@ export const images = {
     "width": 1600,
     "height": 922
   },
+  "blogPilibhitGuide": {
+    "src": "/images/blog/pilibhit-tiger-reserve-safari-guide.jpg",
+    "alt": "Open jeep safari on a sal forest track in Pilibhit Tiger Reserve",
+    "width": 1536,
+    "height": 1024
+  },
   "blogCorbettZones": {
     "src": "/images/blog/jim-corbett-safari-zones.jpg",
     "alt": "Open grassland in the Dhikala zone of Jim Corbett National Park beside the Ramganga River",
