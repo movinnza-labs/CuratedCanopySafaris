@@ -39,7 +39,6 @@ const blogSlugs = [
   "how-to-book-panna-safari-online",
   "satpura-safari-booking-guide-2026",
   "best-time-to-visit-india-for-tiger-safari-month-by-month-guide",
-  "best-time-for-tiger-safari-in-india-season-by-season-guide",
   "best-time-to-visit-dudhwa-national-park",
   "tadoba-safari-booking-guide",
 ];
@@ -59,6 +58,9 @@ export const redirectMap: Record<string, string> = {
   // Duplicate Panna guide: its newer content now lives at the main URL.
   "/how-to-book-panna-safari-online-2": "/blogs/how-to-book-panna-safari-online",
   "/blogs/how-to-book-panna-safari-online-2": "/blogs/how-to-book-panna-safari-online",
+  // Season-by-season tiger safari guide, merged into the month-by-month guide on 18 Dec 2026.
+  "/best-time-for-tiger-safari-in-india-season-by-season-guide": "/blogs/best-time-to-visit-india-for-tiger-safari-month-by-month-guide",
+  "/blogs/best-time-for-tiger-safari-in-india-season-by-season-guide": "/blogs/best-time-to-visit-india-for-tiger-safari-month-by-month-guide",
   // Links on the old homepage that pointed at pages which were never published.
   "/in-the-edens-of-kanha": "/destinations/kanha-national-park",
   "/panna-tiger-reserve": "/destinations/panna-national-park",

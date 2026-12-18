@@ -1,6 +1,5 @@
 import type { BlogPost } from "../types";
 import { bestTimeMonthByMonth } from "./best-time-to-visit-india-for-tiger-safari-month-by-month-guide";
-import { bestTimeSeasonBySeason } from "./best-time-for-tiger-safari-in-india-season-by-season-guide";
 import { bestTimeToVisitDudhwa } from "./best-time-to-visit-dudhwa-national-park";
 import { pilibhitTigerReserveSafariGuide } from "./pilibhit-tiger-reserve-safari-guide";
 import { jimCorbettSafariZones } from "./jim-corbett-safari-zones";
@@ -19,7 +18,6 @@ export const blogPosts: BlogPost[] = [
   howToBookPannaSafariOnline,
   satpuraSafariBookingGuide2026,
   bestTimeMonthByMonth,
-  bestTimeSeasonBySeason,
 ].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 
 export function getBlogPost(slug: string): BlogPost | undefined {

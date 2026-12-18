@@ -49,7 +49,7 @@ export const pilibhitTigerReserveSafariGuide: BlogPost = {
     },
     {
       type: "paragraph",
-      text: "Summer can be hot, but it might boost your [odds of spotting animals](/blogs/best-time-for-tiger-safari-in-india-season-by-season-guide) around water sources. Families and the elderly often find November to February comfortable. March offers a wonderfully balanced experience, while April to June is preferable for guests who can handle hot temperatures.",
+      text: "Summer can be hot, but it might boost your [odds of spotting animals](/blogs/best-time-to-visit-india-for-tiger-safari-month-by-month-guide) around water sources. Families and the elderly often find November to February comfortable. March offers a wonderfully balanced experience, while April to June is preferable for guests who can handle hot temperatures.",
     },
     {
       type: "paragraph",

@@ -96,7 +96,7 @@ export const safariPackagesFaqs: Faq[] = [
   {
     question: "When should I go on safari?",
     answer:
-      "Seasons and sightings differ from park to park. Our guide will help you [choose the right safari season](/blogs/best-time-for-tiger-safari-in-india-season-by-season-guide), and our team is happy to suggest dates for the park you have in mind.",
+      "Seasons and sightings differ from park to park. Our guide will help you [choose the right safari season](/blogs/best-time-to-visit-india-for-tiger-safari-month-by-month-guide), and our team is happy to suggest dates for the park you have in mind.",
   },
 ];
 

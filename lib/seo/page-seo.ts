@@ -178,9 +178,4 @@ export const pageSeo: Record<string, PageSeo> = {
     description: "When is the best time to see tigers in India? Our month-by-month guide covers weather, park openings, sightings and crowds, so you pick the right dates.",
     h1: "Best Time to Visit India for a Tiger Safari",
   },
-  "/blogs/best-time-for-tiger-safari-in-india-season-by-season-guide": {
-    title: "Winter, Summer or Monsoon? Best Tiger Safari Season in India",
-    description: "Winter, summer or monsoon? Compare tiger safari seasons in India by weather, comfort and sighting chances, and choose the season that suits you.",
-    h1: "Best Time for Tiger Safari in India: Season-by-Season Guide",
-  },
 };

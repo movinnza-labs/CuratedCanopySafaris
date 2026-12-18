@@ -122,7 +122,7 @@ export const jimCorbettSafariZones: BlogPost = {
       type: "list",
       items: [
         "**Habitat:** Open land and water help you see more. This gives Dhikala the edge.",
-        "**Season:** From March to June, the heat pulls animals to water. Read our guide on the [best season for a tiger safari](/blogs/best-time-for-tiger-safari-in-india-season-by-season-guide).",
+        "**Season:** From March to June, the heat pulls animals to water. Read our guide on the [best season for a tiger safari](/blogs/best-time-to-visit-india-for-tiger-safari-month-by-month-guide).",
         "**Time of day:** Early morning and late afternoon are the best hours.",
       ],
     },
